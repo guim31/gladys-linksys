@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
 ### Added
 
 - Linksys Smart Wi-Fi routers and Velop mesh systems over the local JNAP
@@ -25,3 +27,6 @@ the notes of the version's GitHub Release.
 - Dashboard widgets: Linksys router and Devices at home.
 - "Test the connection" in the Configuration screen.
 - Every text in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-linksys/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-linksys/releases/tag/v1.0.0
