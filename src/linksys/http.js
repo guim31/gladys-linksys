@@ -66,9 +66,17 @@ export function httpRequest(url, { method = 'POST', headers = {}, json, timeoutM
         response.on('error', reject);
       },
     );
+    // Whether the connection was made: a timeout after it means the request
+    // left (a reboot under way), before it that the router is not there.
+    let connected = false;
+    request.on('socket', (socket) => {
+      socket.once('connect', () => {
+        connected = true;
+      });
+    });
     request.on('timeout', () => {
       const error = new Error(`Timed out after ${timeoutMs} ms`);
-      error.code = 'ETIMEDOUT';
+      error.code = connected ? 'ETIMEDOUT' : 'ECONNTIMEOUT';
       request.destroy(error);
     });
     request.on('error', reject);
