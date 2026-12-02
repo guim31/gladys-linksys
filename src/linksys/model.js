@@ -114,9 +114,6 @@ export function parseClients(devicesOutput = {}, connectionsOutput = null) {
       .map((item) => ({ ...item, mac: normalizeMac(item?.macAddress) }))
       .filter((item) => item.mac);
     for (const iface of interfaces) {
-      if (clients.has(iface.mac)) {
-        continue;
-      }
       const connection = connections.get(iface.mac) ?? null;
       const link = live.get(iface.mac) ?? null;
       const kind =
@@ -125,7 +122,7 @@ export function parseClients(devicesOutput = {}, connectionsOutput = null) {
       const band = wired
         ? null
         : (bandLabel(link?.wireless?.band) ?? (wired === false ? bandLabel(iface.band) : null));
-      clients.set(iface.mac, {
+      const entry = {
         mac: iface.mac,
         name: deviceName(device),
         ip: text(connection?.ipAddress),
@@ -134,7 +131,13 @@ export function parseClients(devicesOutput = {}, connectionsOutput = null) {
         online: Boolean(connection || link),
         guest: connection?.isGuest === true || link?.wireless?.isGuest === true,
         interfaces: interfaces.length,
-      });
+      };
+      // The device database may keep a stale entry next to the current one for
+      // the same MAC: the connected one wins, else the first one.
+      const previous = clients.get(iface.mac);
+      if (!previous || (!previous.online && entry.online)) {
+        clients.set(iface.mac, entry);
+      }
     }
   }
   return [...clients.values()];

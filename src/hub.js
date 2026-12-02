@@ -324,10 +324,13 @@ export class LinksysHub {
     this.snapshot.reachable = true;
     this.retryAfter = 0;
 
-    if (reading.connectionsError) {
+    if (reading.connectionsError?.kind === ERROR_KINDS.UNSUPPORTED) {
       // An older firmware: the bands come from the device list alone.
       this.liveConnections = false;
       logger.debug(`GetNetworkConnections not used: ${reading.connectionsError.message}`);
+    } else if (reading.connectionsError) {
+      // A passing error: asked again at the next reading.
+      logger.debug(`GetNetworkConnections failed: ${reading.connectionsError.message}`);
     } else if (reading.connections) {
       this.liveConnections = true;
     }
@@ -485,9 +488,7 @@ export class LinksysHub {
   followedClients() {
     const macs = [];
     for (const device of this.createdDevices(DEVICE_TYPES.CLIENT)) {
-      const mac =
-        normalizeMac(paramOf(device, 'MAC_ADDRESS')) ??
-        normalizeMac(parseDeviceId(this.gladys, device.external_id).id);
+      const mac = this.followedMac(device);
       if (mac) {
         macs.push(mac);
       }
@@ -562,9 +563,15 @@ export class LinksysHub {
       this.published.delete(feature.external_id);
     }
     const parsed = parseDeviceId(this.gladys, device.external_id);
-    if (parsed?.type === DEVICE_TYPES.CLIENT && this.snapshot.reachable) {
-      // Follow it at once, from the last reading (no event: a first value).
-      this.updateLastSeen(this.presence.update(this.followedClients(), this.clients));
+    const mac = parsed?.type === DEVICE_TYPES.CLIENT ? this.followedMac(device) : null;
+    if (mac) {
+      // A device added again starts afresh: no event from an old record.
+      this.forget(mac);
+      if (this.snapshot.reachable) {
+        // Follow it at once, from the last reading (no event: a first value);
+        // the other devices wait for the next reading, which fires theirs.
+        this.updateLastSeen(this.presence.update([mac], this.clients));
+      }
     }
     await this.publishStates();
     if (parsed) {
@@ -574,12 +581,52 @@ export class LinksysHub {
     }
   }
 
-  /** A device renamed or deleted in Gladys: the widgets show the Gladys names. */
+  /** A device renamed in Gladys: the widgets show the Gladys names. */
   onDeviceChanged(device) {
     const parsed = parseDeviceId(this.gladys, device?.external_id);
-    if (parsed?.type === DEVICE_TYPES.CLIENT) {
-      this.gladys.requestWidgetRefresh(WIDGET_KEYS.PRESENCE);
+    if (parsed) {
+      this.gladys.requestWidgetRefresh(
+        parsed.type === DEVICE_TYPES.CLIENT ? WIDGET_KEYS.PRESENCE : WIDGET_KEYS.ROUTER,
+      );
     }
+  }
+
+  /** A device deleted in Gladys: its presence is forgotten, the widgets refreshed. */
+  onDeviceDeleted(device) {
+    const parsed = parseDeviceId(this.gladys, device?.external_id);
+    if (parsed?.type === DEVICE_TYPES.CLIENT) {
+      const mac = this.followedMac(device);
+      if (mac) {
+        this.forget(mac);
+      }
+    }
+    this.onDeviceChanged(device);
+  }
+
+  /** The MAC address of a network device of Gladys. */
+  followedMac(device) {
+    return (
+      normalizeMac(paramOf(device, 'MAC_ADDRESS')) ??
+      normalizeMac(parseDeviceId(this.gladys, device.external_id)?.id)
+    );
+  }
+
+  forget(mac) {
+    this.presence.records.delete(mac);
+    this.lastSeenShown.delete(mac);
+    for (const key of [FEATURE_KEYS.PRESENCE, FEATURE_KEYS.LAST_SEEN]) {
+      this.published.delete(clientIds(this.gladys, mac).feature(key));
+    }
+  }
+
+  /** The name of the router: the one given in Gladys, else its model. */
+  routerLabel() {
+    if (!this.router) {
+      return routerName(null);
+    }
+    const id = routerIds(this.gladys, this.router.id).device;
+    const device = (this.gladys.devices ?? []).find((item) => item.external_id === id);
+    return device?.name || routerName(this.router);
   }
 
   // --- Publishing to Gladys ------------------------------------------------------------
@@ -744,8 +791,13 @@ export class LinksysHub {
     try {
       await this.client.reboot({ timeoutMs: this.timings.commandTimeoutMs });
     } catch (err) {
-      // The router may hang up before answering: it is restarting.
-      if (!(err instanceof LinksysError && err.kind === ERROR_KINDS.UNREACHABLE)) {
+      // The router may hang up or go silent before answering: it is
+      // restarting. A refused or unrouted connection means nothing was sent.
+      const restarting =
+        err instanceof LinksysError &&
+        err.kind === ERROR_KINDS.UNREACHABLE &&
+        ['ECONNRESET', 'ETIMEDOUT', 'EPIPE'].includes(err.code);
+      if (!restarting) {
         logger.warn(`Reboot refused: ${err.message}`);
         throw new ActionFailure(ERROR_TEXT[err.kind] ?? ERROR_TEXT[ERROR_KINDS.PROTOCOL]);
       }

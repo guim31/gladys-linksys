@@ -97,6 +97,30 @@ test('a message never carries the password nor the authorization header', async 
   assert.ok(!err.message.includes(client.authorization.split(' ')[1]));
 });
 
+test('GetDeviceInfo is asked again with the password if a firmware wants it', async () => {
+  const router = new FakeLinksys({ password: PASSWORD });
+  const handle = router.handle.bind(router);
+  router.handle = (url, options) =>
+    options.headers['X-JNAP-Authorization']
+      ? handle(url, options)
+      : { status: 200, headers: {}, body: '{"result":"_ErrorUnauthorized"}' };
+  const info = await clientFor(router).deviceInfo();
+  assert.equal(info.modelNumber, 'EA7500');
+});
+
+test('clients: a stale entry of the same MAC never hides the connected one', () => {
+  const stale = { knownInterfaces: [{ macAddress: '00:00:5e:00:53:50' }], connections: [] };
+  const current = {
+    friendlyName: 'Current',
+    knownInterfaces: [{ macAddress: '00:00:5e:00:53:50' }],
+    connections: [{ macAddress: '00:00:5e:00:53:50', ipAddress: '192.0.2.50' }],
+  };
+  const [client] = parseClients({ devices: [stale, current] });
+  assert.equal(client.online, true);
+  assert.equal(client.ip, '192.0.2.50');
+  assert.equal(client.name, 'Current');
+});
+
 test('read: GetNetworkConnections is optional', async () => {
   const velop = new FakeLinksys({ fixture: 'velop-whw03', password: PASSWORD });
   const reading = await clientFor(velop).read();

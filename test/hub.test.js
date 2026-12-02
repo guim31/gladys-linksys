@@ -346,3 +346,84 @@ test('the container reads the router on its own timer, without onPoll', async (t
   assert.ok(w.router.requests.length > before, 'a reading without onPoll');
   assert.equal(w.fake.lastState(routerFeature(w, 'internet')), 0);
 });
+
+test('adding a device never swallows the departure of another one', async (t) => {
+  const w = await world(t, { config: baseConfig({ away_delay: 5 }) });
+  await createAll(w, (d) => d.name === 'Camille');
+  w.router.disconnect(CAMILLE);
+  await later(w, 4);
+  w.clock.advance(90_000);
+  await w.fake.deviceCreated(w.fake.discoveredDevices.find((d) => d.name === 'NAS'));
+  await w.hub.pollAll();
+  assert.deepEqual(
+    events(w, 'device_left').map((e) => e.data.mac),
+    [CAMILLE],
+  );
+});
+
+test('a device deleted then added again fires nothing from its old record', async (t) => {
+  const w = await world(t, { config: baseConfig({ away_delay: 5 }) });
+  await createAll(w, (d) => d.name === 'Camille');
+  const camille = w.gladys.devices.find((d) => d.name === 'Camille');
+  await w.fake.deviceDeleted(camille);
+  w.router.goOffline();
+  await later(w, 60);
+  await w.fake.deviceCreated(w.fake.discoveredDevices.find((d) => d.name === 'Camille'));
+  await later(w, 10);
+  w.router.goOnline();
+  await later(w, 1);
+  assert.equal(events(w, 'device_left').length, 0);
+  assert.equal(events(w, 'device_arrived').length, 0);
+});
+
+test('a passing error of GetNetworkConnections keeps asking for it', async (t) => {
+  const w = await world(t);
+  const handle = w.router.handle.bind(w.router);
+  let failures = 1;
+  w.router.handle = (url, options) => {
+    if (options.headers['X-JNAP-Action'].endsWith('/GetNetworkConnections') && failures > 0) {
+      failures -= 1;
+      return { status: 500, headers: {}, body: '' };
+    }
+    return handle(url, options);
+  };
+  await later(w, 1);
+  await later(w, 1);
+  assert.equal(w.hub.liveConnections, true);
+});
+
+test('router widget: the error before any identity, the name given in Gladys', async (t) => {
+  const device = new FakeLinksys({ password: PASSWORD });
+  device.goOffline();
+  const w = await world(t, { device });
+  const down = await w.fake.widgetGet('router', { settings: {} });
+  assert.match(down.data.content.components[0].text, /does not answer/);
+  assert.equal(down.data.content.components[1].items[0].label, '192.0.2.1');
+  device.goOnline();
+  await later(w, 1);
+  await createAll(w, (d) => d.name === 'Linksys EA7500');
+  await w.fake.deviceUpdated({ ...w.gladys.devices[0], name: 'Box du salon' });
+  device.goOffline();
+  await later(w, 1);
+  const named = await w.fake.widgetGet('router', { settings: {} });
+  assert.equal(named.data.content.components[1].items[0].label, 'Box du salon');
+});
+
+test('reboot: a hang-up is a restart, a refused connection is a failure', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_commands: true }) });
+  const handle = w.router.handle.bind(w.router);
+  const failWith = (code) => {
+    w.router.handle = (url, options) => {
+      if (options.headers['X-JNAP-Action'].endsWith('/Reboot')) {
+        throw Object.assign(new Error(code), { code });
+      }
+      return handle(url, options);
+    };
+  };
+  failWith('ECONNRESET');
+  assert.equal((await w.fake.sceneAction('reboot_router', {})).success, true);
+  failWith('ECONNREFUSED');
+  const refused = await w.fake.sceneAction('reboot_router', {});
+  assert.equal(refused.success, false);
+  assert.equal(refused.error.fr, 'Le routeur ne répond pas à cette adresse.');
+});

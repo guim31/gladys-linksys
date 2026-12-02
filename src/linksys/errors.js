@@ -22,10 +22,13 @@ export class LinksysError extends Error {
   /**
    * @param {string} kind one of ERROR_KINDS
    * @param {string} message
+   * @param {string|null} [code]
    */
-  constructor(kind, message) {
+  constructor(kind, message, code = null) {
     super(message);
     this.name = 'LinksysError';
     this.kind = kind;
+    // The socket code of an unreachable router (ECONNREFUSED, ECONNRESET…).
+    this.code = code;
   }
 }

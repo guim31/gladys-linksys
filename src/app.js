@@ -74,7 +74,7 @@ export function registerHandlers(gladys, options = {}) {
 
   gladys.onDeviceCreated(whenReady((device) => hub.onDeviceCreated(device)));
   gladys.onDeviceUpdated(whenReady((device) => hub.onDeviceChanged(device)));
-  gladys.onDeviceDeleted(whenReady((device) => hub.onDeviceChanged(device)));
+  gladys.onDeviceDeleted(whenReady((device) => hub.onDeviceDeleted(device)));
 
   gladys.onConfigUpdated(
     whenReady(async (newConfig) => {

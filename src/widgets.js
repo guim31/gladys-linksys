@@ -13,7 +13,7 @@
 // -----------------------------------------------------------------------------
 
 import { WIDGET_COLORS } from '@gladysassistant/integration-sdk';
-import { DEVICE_TYPES, parseDeviceId, routerName } from './devices.js';
+import { DEVICE_TYPES, parseDeviceId } from './devices.js';
 import { WIDGET_KEYS } from './hub.js';
 import { ERROR_KINDS } from './linksys/errors.js';
 import { normalizeMac } from './linksys/model.js';
@@ -123,10 +123,7 @@ async function getRouter(hub, { settings = {}, language = 'en' }) {
   if (missing) {
     return message(missing, language);
   }
-  if (!hub.router || hub.snapshot.reachable === null) {
-    return message(TEXT.waiting, language, 30);
-  }
-  if (!hub.snapshot.reachable) {
+  if (hub.snapshot.reachable === false) {
     const kind = hub.snapshot.error?.kind ?? ERROR_KINDS.UNREACHABLE;
     return {
       ttl_seconds: ttlOf(hub),
@@ -136,7 +133,7 @@ async function getRouter(hub, { settings = {}, language = 'en' }) {
           type: 'status',
           items: [
             {
-              label: fit(routerName(hub.router), 40),
+              label: fit(hub.router ? hub.routerLabel() : hub.config.host, 40),
               icon: 'alert-triangle',
               value: t(kind === ERROR_KINDS.UNREACHABLE ? TEXT.unreachable : TEXT.error, language),
               color: WIDGET_COLORS.DANGER,
@@ -145,6 +142,9 @@ async function getRouter(hub, { settings = {}, language = 'en' }) {
         },
       ],
     };
+  }
+  if (!hub.router || hub.snapshot.reachable === null) {
+    return message(TEXT.waiting, language, 30);
   }
 
   const { wan, online } = hub.snapshot;
@@ -173,7 +173,7 @@ async function getRouter(hub, { settings = {}, language = 'en' }) {
   }
   if (hub.router.firmware) {
     items.push({
-      label: fit(routerName(hub.router), 40),
+      label: fit(hub.router ? hub.routerLabel() : hub.config.host, 40),
       icon: 'package',
       value: fit(`${t(TEXT.firmware, language)} ${hub.router.firmware}`, 40),
       color: WIDGET_COLORS.NEUTRAL,
@@ -260,7 +260,7 @@ async function getPresence(hub, { settings = {}, language = 'en' }) {
       type: 'text',
       variant: 'caption',
       text: fit(
-        `${t(TEXT.unreachable, language)} · ${hub.router ? routerName(hub.router) : hub.config.host}`,
+        `${t(TEXT.unreachable, language)} · ${hub.router ? hub.routerLabel() : hub.config.host}`,
         80,
       ),
     });

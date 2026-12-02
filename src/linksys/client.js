@@ -74,6 +74,7 @@ export class JnapClient {
       throw new LinksysError(
         ERROR_KINDS.UNREACHABLE,
         `${name}: no answer (${err.code ?? err.message})`,
+        err.code ?? null,
       );
     }
     if (response.status === 401 || response.status === 403) {
@@ -106,9 +107,19 @@ export class JnapClient {
     throw new LinksysError(ERROR_KINDS.PROTOCOL, `${name}: ${data.result}`);
   }
 
-  /** Model, firmware, serial number: answered without the password. */
-  deviceInfo() {
-    return this.call(JNAP_ACTIONS.DEVICE_INFO, {}, { auth: false });
+  /**
+   * Model, firmware, serial number: answered without the password by the
+   * firmware known; asked again with it, should a firmware require it.
+   */
+  async deviceInfo() {
+    try {
+      return await this.call(JNAP_ACTIONS.DEVICE_INFO, {}, { auth: false });
+    } catch (err) {
+      if (err instanceof LinksysError && err.kind === ERROR_KINDS.AUTH) {
+        return this.call(JNAP_ACTIONS.DEVICE_INFO);
+      }
+      throw err;
+    }
   }
 
   /**
