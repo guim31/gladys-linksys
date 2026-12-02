@@ -31,16 +31,23 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only (src/app.js does the registering)
+src/app.js                        registers every handler on a GladysIntegration or the fake Gladys
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
+src/hub.js                        the reading timer, states, scene events, reboot, report
+src/devices.js                    router and client (presence) devices: ids, features, names
+src/presence.js                   departure delay of the followed devices
+src/linksys/client.js             JNAP client: one request per action, error kinds
+src/linksys/model.js              readers of the JNAP answers (device info, WAN, devices per MAC)
+src/linksys/errors.js             error kinds (unreachable, not_linksys, auth, unsupported, protocol)
+src/linksys/http.js               the HTTP(S) request of the client (test seam)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/texts.js                      the four-language messages of the code, ActionFailure
+scripts/fake-router.mjs           the fake Linksys of the tests over HTTP (Docker test)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys, same sections
+test/                             node --test, SDK fake Gladys + test/helpers/fakeLinksys.js
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -58,7 +65,7 @@ test/                             node --test, against the SDK's fake Gladys (in
   one, `0`/`0` for a feature without a range (text, image...). A missing one
   can pass the publication on a core that does not check it, then fail when
   the user clicks "Add" (HTTP 422 `t_device_feature.min cannot be null`). The
-  SDK's fake Gladys refuses it on publication, and `test/devices.test.js`
+  SDK's fake Gladys refuses it on publication, and `test/gladys-rules.test.js`
   checks them.
 - **The container rootfs is read-only.** Write only under `/data`, the one
   writable volume. Never log tokens, passwords or API keys.
@@ -78,8 +85,10 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** is in four languages (English, French, German with
+  "du", Spanish with "usted"): action messages, manifest texts, widget texts,
+  feature names and `docs/{en,fr,de,es}.md`, kept in sync. `test/i18n.test.js`
+  checks it.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +268,30 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Intégration Linksys (02/12/2026)
+
+Développée **sans routeur** : les fixtures `test/fixtures/linksys/` sont reconstruites à la main d'après les
+formats publiés par l'ancien `linksys_smart` de Home Assistant (Apache-2.0) et uvjim/pyvelop (MIT), rien n'est
+copié ni capturé. À confirmer sur un vrai routeur.
+
+- **JNAP** : `POST /JNAP/`, en-têtes `X-JNAP-Action: http://linksys.com/jnap/<service>/<Action>` et
+  `X-JNAP-Authorization: Basic base64(admin:<mot de passe>)` (l'utilisateur est toujours `admin`). Réponse
+  `{ result, output }` en HTTP 200, l'erreur est dans `result` (`_ErrorUnauthorized`,
+  `ErrorInvalidAdminPassword`, `ErrorPasswordCheckDelayed` après plusieurs échecs, `_ErrorUnknownAction`).
+  `core/GetDeviceInfo` répond **sans** mot de passe : il identifie le routeur, il ne valide pas le mot de passe.
+- **Pas de `core/Transaction`** : d'après pyvelop, les firmwares récents refusent une transaction qui mélange des
+  actions avec et sans authentification, et une action inconnue fait échouer toute la transaction. Une requête par
+  action (trois par lecture).
+- **GetDevices** liste tout ce que le routeur a déjà vu (sa base d'appareils), routeur (`isAuthority: true`) et
+  nœuds Velop (`nodeType` Master/Slave) compris : les écarter. En ligne = `connections` non vide. Les firmwares
+  anciens ont `knownMACAddresses` au lieu de `knownInterfaces`. MAC parfois avec tirets : normaliser.
+- **Un appareil Gladys par MAC**, pas par `deviceID` (identifiant de la base du routeur, perdu à sa remise à zéro ;
+  l'ordre des interfaces n'est pas garanti) : un portable câble + Wi-Fi donne deux entrées, suffixées.
+- **GetNetworkConnections** (bande Wi-Fi en direct) manque sur certains firmwares (`_ErrorUnknownAction`) : demandé
+  une fois, puis la bande vient de `knownInterfaces[].band`.
+- **« Vu pour la dernière fois »** est un `text/text` : publié à chaque départ et au plus tous les quarts d'heure
+  pendant la présence (sinon un état par lecture). Format `Intl` de la langue des noms, fuseau `TZ` de Gladys.
+- Les déclencheurs arrivée/départ ne partent jamais d'une première valeur (démarrage, ajout d'un appareil) ; leur
+  filtre `device` (`source: "devices"`) est facultatif : vide = n'importe quel appareil suivi.
+- Les échecs des actions lèvent `ActionFailure` (objet en quatre langues, affiché en rouge).

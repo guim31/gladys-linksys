@@ -1,0 +1,133 @@
+{
+  "deviceInfo": {
+    "manufacturer": "Linksys",
+    "modelNumber": "WHW03",
+    "hardwareVersion": "2",
+    "description": "Velop",
+    "serialNumber": "20J10C6B000002",
+    "firmwareVersion": "1.1.20.212345",
+    "firmwareDate": "2023-03-14T08:00:00Z",
+    "services": [
+      "http://linksys.com/jnap/core/Core",
+      "http://linksys.com/jnap/devicelist/DeviceList",
+      "http://linksys.com/jnap/router/Router"
+    ]
+  },
+  "wan": {
+    "macAddress": "00:00:5E:00:53:10",
+    "detectedWANType": "PPPoE",
+    "wanStatus": "Connected",
+    "wanIPv6Status": "Connected",
+    "wanConnection": {
+      "wanType": "PPPoE",
+      "ipAddress": "198.51.100.77",
+      "networkPrefixLength": 32,
+      "gateway": "198.51.100.254",
+      "mtu": 1492,
+      "dnsServer1": "198.51.100.53"
+    }
+  },
+  "devices": {
+    "revision": 4120,
+    "devices": [
+      {
+        "deviceID": "b1b2c3d4-0000-4000-8000-000000000010",
+        "lastChangeRevision": 5,
+        "model": {
+          "deviceType": "Infrastructure",
+          "manufacturer": "Linksys",
+          "modelNumber": "WHW03"
+        },
+        "unit": { "serialNumber": "20J10C6B000002", "firmwareVersion": "1.1.20.212345" },
+        "isAuthority": true,
+        "nodeType": "Master",
+        "friendlyName": "Velop-Salon",
+        "knownInterfaces": [{ "macAddress": "00:00:5E:00:53:10", "interfaceType": "Wired" }],
+        "connections": [{ "macAddress": "00:00:5E:00:53:10", "ipAddress": "192.0.2.1" }],
+        "properties": [{ "name": "userDeviceLocation", "value": "Salon" }],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "b1b2c3d4-0000-4000-8000-000000000011",
+        "lastChangeRevision": 9,
+        "model": {
+          "deviceType": "Infrastructure",
+          "manufacturer": "Linksys",
+          "modelNumber": "WHW03"
+        },
+        "unit": { "serialNumber": "20J10C6B000003", "firmwareVersion": "1.1.20.212345" },
+        "isAuthority": false,
+        "nodeType": "Slave",
+        "friendlyName": "Velop-Etage",
+        "knownInterfaces": [
+          { "macAddress": "00:00:5E:00:53:11", "interfaceType": "Wireless", "band": "5GHz" }
+        ],
+        "connections": [
+          {
+            "macAddress": "00:00:5E:00:53:11",
+            "ipAddress": "192.0.2.2",
+            "parentDeviceID": "b1b2c3d4-0000-4000-8000-000000000010"
+          }
+        ],
+        "properties": [],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "b1b2c3d4-0000-4000-8000-000000000030",
+        "lastChangeRevision": 4100,
+        "model": { "deviceType": "Phone", "manufacturer": "Google" },
+        "unit": { "operatingSystem": "Android" },
+        "isAuthority": false,
+        "friendlyName": "Pixel-8",
+        "knownInterfaces": [
+          { "macAddress": "00-00-5E-00-53-30", "interfaceType": "Wireless", "band": "5GHz" }
+        ],
+        "connections": [
+          {
+            "macAddress": "00-00-5E-00-53-30",
+            "ipAddress": "192.0.2.130",
+            "parentDeviceID": "b1b2c3d4-0000-4000-8000-000000000011"
+          }
+        ],
+        "properties": [{ "name": "userDeviceName", "value": "Téléphone d'Alex" }],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "b1b2c3d4-0000-4000-8000-000000000031",
+        "lastChangeRevision": 3900,
+        "model": { "deviceType": "Printer", "manufacturer": "Brother" },
+        "unit": {},
+        "isAuthority": false,
+        "friendlyName": "BRW-PRINTER",
+        "knownInterfaces": [
+          { "macAddress": "00:00:5E:00:53:31", "interfaceType": "Wireless", "band": "2.4GHz" }
+        ],
+        "connections": [
+          {
+            "macAddress": "00:00:5E:00:53:31",
+            "ipAddress": "192.0.2.131",
+            "parentDeviceID": "b1b2c3d4-0000-4000-8000-000000000010"
+          }
+        ],
+        "properties": [],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "b1b2c3d4-0000-4000-8000-000000000032",
+        "lastChangeRevision": 2100,
+        "model": { "deviceType": "MediaPlayer" },
+        "unit": {},
+        "isAuthority": false,
+        "friendlyName": "Chromecast",
+        "knownInterfaces": [
+          { "macAddress": "00:00:5E:00:53:32", "interfaceType": "Wireless", "band": "5GHz" }
+        ],
+        "connections": [],
+        "properties": [],
+        "maxAllowedProperties": 16
+      }
+    ],
+    "deletedDeviceIDs": []
+  },
+  "connections": null
+}
