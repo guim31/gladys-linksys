@@ -1,0 +1,172 @@
+{
+  "deviceInfo": {
+    "manufacturer": "Linksys",
+    "modelNumber": "EA7500",
+    "hardwareVersion": "2",
+    "description": "Linksys Smart Wi-Fi Router",
+    "serialNumber": "19A10C6A000001",
+    "firmwareVersion": "2.0.8.194281",
+    "firmwareDate": "2019-12-05T05:30:26Z",
+    "services": [
+      "http://linksys.com/jnap/core/Core",
+      "http://linksys.com/jnap/devicelist/DeviceList",
+      "http://linksys.com/jnap/networkconnections/NetworkConnections",
+      "http://linksys.com/jnap/router/Router"
+    ]
+  },
+  "wan": {
+    "macAddress": "00:00:5E:00:53:01",
+    "detectedWANType": "DHCP",
+    "wanStatus": "Connected",
+    "wanIPv6Status": "Connecting",
+    "wanConnection": {
+      "wanType": "DHCP",
+      "ipAddress": "198.51.100.23",
+      "networkPrefixLength": 24,
+      "gateway": "198.51.100.1",
+      "mtu": 0,
+      "dhcpLeaseMinutes": 1440,
+      "dnsServer1": "198.51.100.1"
+    },
+    "supportedWANTypes": ["DHCP", "Static", "PPPoE", "PPTP", "L2TP", "Bridge"]
+  },
+  "devices": {
+    "revision": 812,
+    "devices": [
+      {
+        "deviceID": "a1b2c3d4-0000-4000-8000-000000000001",
+        "lastChangeRevision": 2,
+        "model": {
+          "deviceType": "Infrastructure",
+          "manufacturer": "Linksys",
+          "modelNumber": "EA7500",
+          "hardwareVersion": "2",
+          "description": "Linksys Smart Wi-Fi Router"
+        },
+        "unit": { "serialNumber": "19A10C6A000001", "firmwareVersion": "2.0.8.194281" },
+        "isAuthority": true,
+        "friendlyName": "Linksys00001",
+        "knownInterfaces": [{ "macAddress": "00:00:5E:00:53:01", "interfaceType": "Unknown" }],
+        "connections": [{ "macAddress": "00:00:5E:00:53:01", "ipAddress": "192.0.2.1" }],
+        "properties": [],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "a1b2c3d4-0000-4000-8000-000000000020",
+        "lastChangeRevision": 805,
+        "model": { "deviceType": "Phone", "manufacturer": "Apple", "modelNumber": "iPhone" },
+        "unit": { "operatingSystem": "iOS" },
+        "isAuthority": false,
+        "friendlyName": "iPhone",
+        "knownInterfaces": [
+          { "macAddress": "00:00:5E:00:53:20", "interfaceType": "Wireless", "band": "5GHz" }
+        ],
+        "connections": [{ "macAddress": "00:00:5E:00:53:20", "ipAddress": "192.0.2.20" }],
+        "properties": [{ "name": "userDeviceName", "value": "Camille" }],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "a1b2c3d4-0000-4000-8000-000000000021",
+        "lastChangeRevision": 640,
+        "model": { "deviceType": "Computer", "manufacturer": "Synology" },
+        "unit": {},
+        "isAuthority": false,
+        "friendlyName": "NAS",
+        "knownInterfaces": [{ "macAddress": "00:00:5E:00:53:21", "interfaceType": "Wired" }],
+        "connections": [{ "macAddress": "00:00:5E:00:53:21", "ipAddress": "192.0.2.21" }],
+        "properties": [],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "a1b2c3d4-0000-4000-8000-000000000022",
+        "lastChangeRevision": 700,
+        "model": { "deviceType": "Computer", "manufacturer": "Lenovo" },
+        "unit": { "operatingSystem": "Windows" },
+        "isAuthority": false,
+        "friendlyName": "LAPTOP-DOMINIQUE",
+        "knownInterfaces": [
+          { "macAddress": "00:00:5E:00:53:22", "interfaceType": "Wired" },
+          { "macAddress": "00:00:5E:00:53:23", "interfaceType": "Wireless", "band": "2.4GHz" }
+        ],
+        "connections": [{ "macAddress": "00:00:5E:00:53:23", "ipAddress": "192.0.2.23" }],
+        "properties": [],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "a1b2c3d4-0000-4000-8000-000000000024",
+        "lastChangeRevision": 312,
+        "model": { "deviceType": "Tablet", "manufacturer": "Samsung" },
+        "unit": { "operatingSystem": "Android" },
+        "isAuthority": false,
+        "friendlyName": "Galaxy-Tab",
+        "knownInterfaces": [
+          { "macAddress": "00:00:5E:00:53:24", "interfaceType": "Wireless", "band": "5GHz" }
+        ],
+        "connections": [],
+        "properties": [{ "name": "userDeviceName", "value": "Tablette des enfants" }],
+        "maxAllowedProperties": 16
+      },
+      {
+        "deviceID": "a1b2c3d4-0000-4000-8000-000000000025",
+        "lastChangeRevision": 790,
+        "model": { "deviceType": "" },
+        "unit": {},
+        "isAuthority": false,
+        "knownInterfaces": [
+          { "macAddress": "00:00:5E:00:53:25", "interfaceType": "Wireless", "band": "2.4GHz" }
+        ],
+        "connections": [
+          { "macAddress": "00:00:5E:00:53:25", "ipAddress": "192.0.2.25", "isGuest": true }
+        ],
+        "properties": [],
+        "maxAllowedProperties": 16
+      }
+    ],
+    "deletedDeviceIDs": []
+  },
+  "connections": {
+    "connections": [
+      {
+        "macAddress": "00:00:5E:00:53:20",
+        "negotiatedMbps": 866,
+        "timestamp": "2026-10-15T10:00:00Z",
+        "wireless": {
+          "bssid": "00:00:5E:00:53:02",
+          "isGuest": false,
+          "radioID": "RADIO_5GHz",
+          "band": "5GHz",
+          "signalDecibels": -52
+        }
+      },
+      {
+        "macAddress": "00:00:5E:00:53:21",
+        "negotiatedMbps": 1000,
+        "timestamp": "2026-10-15T10:00:00Z"
+      },
+      {
+        "macAddress": "00:00:5E:00:53:23",
+        "negotiatedMbps": 144,
+        "timestamp": "2026-10-15T10:00:00Z",
+        "wireless": {
+          "bssid": "00:00:5E:00:53:03",
+          "isGuest": false,
+          "radioID": "RADIO_2.4GHz",
+          "band": "2.4GHz",
+          "signalDecibels": -67
+        }
+      },
+      {
+        "macAddress": "00:00:5E:00:53:25",
+        "negotiatedMbps": 72,
+        "timestamp": "2026-10-15T10:00:00Z",
+        "wireless": {
+          "bssid": "00:00:5E:00:53:04",
+          "isGuest": true,
+          "radioID": "RADIO_2.4GHz",
+          "band": "2.4GHz",
+          "signalDecibels": -71
+        }
+      }
+    ]
+  }
+}
